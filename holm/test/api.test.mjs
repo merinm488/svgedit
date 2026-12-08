@@ -11,6 +11,20 @@ const call = (env, path, method = 'GET', data, headers = {}) => app.fetch(new Re
   body: data === undefined ? undefined : JSON.stringify(data)
 }), env)
 
+test('returns only the display profile and auth links for the avatar', async () => {
+  const environment = createEnvironment()
+  const guest = await call(environment(), '/api/me')
+  assert.equal(guest.headers.get('Cache-Control'), 'no-store')
+  assert.deepEqual(await guest.json(), { member: null, loginURL: '/auth/login' })
+  const signedIn = await call(environment('alice'), '/api/me')
+  assert.equal(signedIn.headers.get('Cache-Control'), 'no-store')
+  assert.deepEqual(await signedIn.json(), {
+    member: { name: 'alice', picture: 'https://example.test/auth/avatar?seed=alice' },
+    accountURL: '/auth/account',
+    logoutURL: '/auth/logout'
+  })
+})
+
 test('protects drawing operations and scopes records to one member', async () => {
   const environment = createEnvironment()
   const owner = environment('first member')
@@ -50,6 +64,11 @@ test('lists metadata in bounded pages', async () => {
   const first = await (await call(env, library)).json()
   const next = await (await call(env, library + '?cursor=' + first.cursor)).json()
   assert.equal(first.drawings.length, 20)
+  assert.equal(first.drawings[0].name, 'Drawing 20')
+  assert.equal(first.drawings.at(-1).name, 'Drawing 1')
   assert.equal(next.drawings.length, 1)
+  assert.equal(next.drawings[0].name, 'Drawing 0')
   assert.equal(next.cursor, '')
+  assert.equal((await call(env, library + '?cursor=-1')).status, 400)
+  assert.equal((await call(env, library + '?cursor=9007199254740992')).status, 400)
 })

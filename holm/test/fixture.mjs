@@ -1,7 +1,7 @@
 export function createEnvironment () {
   const members = new Map()
   let next = 0
-  return (member) => {
+  return (member, origin = 'https://example.test') => {
     if (member && !members.has(member)) members.set(member, new Map())
     const rows = members.get(member)
     const ds = {
@@ -11,10 +11,8 @@ export function createEnvironment () {
         return id
       },
       findOne (_collection, id) { return rows.get(id) ?? null },
-      find (_collection, _query, { cursor, limit }) {
-        const offset = Number(cursor || 0)
-        const page = [...rows.values()].reverse().slice(offset, offset + limit)
-        return { rows: page, cursor: offset + limit < rows.size ? String(offset + limit) : '' }
+      find (_collection, _query, { offset = 0, limit }) {
+        return [...rows.values()].reverse().slice(offset, offset + limit)
       },
       update (_collection, { id }, { $set, $inc }) {
         const before = rows.get(id)
@@ -25,7 +23,7 @@ export function createEnvironment () {
     return {
       holm: {
         auth: {
-          getMember: () => member ? { name: member } : null,
+          getMember: () => member ? { name: member, picture: new URL('/auth/avatar?seed=' + encodeURIComponent(member), origin).href, email: 'private@example.test' } : null,
           getLoginURL: () => '/auth/login',
           getAccountURL: () => '/auth/account',
           getLogoutURL: () => '/auth/logout'

@@ -1,5 +1,6 @@
 const collection = 'drawings'
 const maxSvgBytes = 256 * 1024
+const pageSize = 20
 const noStore = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }
 
 const json = (body, status = 200) => Response.json(body, { status, headers: noStore })
@@ -37,7 +38,7 @@ export default {
 
     if (pathname === '/api/me' && method === 'GET') {
       return json(member
-        ? { member: { name: member.name }, accountURL: auth.getAccountURL('/'), logoutURL: auth.getLogoutURL() }
+        ? { member: { name: member.name, picture: member.picture }, accountURL: auth.getAccountURL('/'), logoutURL: auth.getLogoutURL() }
         : { member: null, loginURL: auth.getLoginURL('/') })
     }
 
@@ -51,9 +52,18 @@ export default {
     }
     const { ds } = app.member
     if (isCollection && method === 'GET') {
-      const cursor = url.searchParams.get('cursor')
-      const page = ds.find(collection, {}, { limit: 20, page: true, order: 'desc', ...(cursor ? { cursor } : {}) })
-      return json({ drawings: page.rows.map(metadata), cursor: page.cursor })
+      const cursor = url.searchParams.get('cursor') || '0'
+      const offset = Number(cursor)
+      if (!/^\d+$/.test(cursor) || !Number.isSafeInteger(offset) || offset > Number.MAX_SAFE_INTEGER - pageSize) {
+        return error(400, 'Invalid drawing list page.')
+      }
+      // Member DS returns an array, even if requested with page:true. Read one extra
+      // record to tell whether another page is available.
+      const rows = ds.find(collection, {}, { limit: pageSize + 1, offset, order: 'desc' })
+      return json({
+        drawings: rows.slice(0, pageSize).map(metadata),
+        cursor: rows.length > pageSize ? String(offset + pageSize) : ''
+      })
     }
     if (id && method === 'GET') {
       const drawing = ds.findOne(collection, id)
