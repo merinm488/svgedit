@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SVG Drawing Library</title>
+  <link rel="stylesheet" href="./svgedit.css">
+  <link rel="stylesheet" href="./drawing-library.css">
+  <script type="module" src="./browser-not-supported.js"></script>
+  <script type="module" src="./drawing-library.js"></script>
+</head>
+<body>
+  <section id="holm-library" aria-label="Private SVG library on Holm">
+    <strong>Holm drawings</strong>
+    <a id="holm-login" hidden>Sign in</a>
+    <a id="holm-account" hidden>Account</a>
+    <button id="holm-logout" type="button" hidden>Sign out</button>
+    <div id="holm-controls" hidden>
+      <label>Drawing <select id="holm-drawings" aria-label="Saved drawings"></select></label>
+      <button id="holm-more" type="button" hidden>Load more</button>
+      <button id="holm-open" type="button">Open from Holm</button>
+      <label>Name <input id="holm-name" maxlength="120" autocomplete="off"></label>
+      <button id="holm-save" type="button">Save to Holm</button>
+      <button id="holm-copy" type="button">Save a copy</button>
+    </div>
+    <span id="holm-status" role="status">Loading editor…</span>
+  </section>
+  <div id="container"></div>
+</body>
+</html>

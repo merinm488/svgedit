@@ -70,7 +70,8 @@
   ],
   "standard": {
     "ignore": [
-      "archive/"
+      "archive/",
+      "holm/web/"
     ],
     "globals": [
       "assert",

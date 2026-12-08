@@ -1,0 +1,7 @@
+{
+  "name": "svg-drawing-library",
+  "title": "SVG Drawing Library",
+  "description": "Edit SVGs and save private drawings on your Holm node.",
+  "themeColor": "#22587a",
+  "web": { "spa": false }
+}
